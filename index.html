@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OVA – Tecnologías y Plataformas Virtuales DIP5307</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --c-primary:#e8501a;
+    --c-dark:#1e2028;
+    --c-accent:#e8501a;
+    --c-orange:#f97316;
+    --c-bg:#f2f2f2;
+    --c-white:#ffffff;
+    --c-text:#1a1a2e;
+    --c-muted:#6b7280;
+    --c-border:#e5e7eb;
+    --font-main:'Sora',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+    --radius:12px;
+    --shadow:0 2px 12px rgba(0,0,0,.08);
+    --shadow-hover:0 8px 32px rgba(232,80,26,.15);
+  }
+ 
+  /* ROOT */
+  #ova-root{font-family:var(--font-main)!important;background:var(--c-bg)!important;color:var(--c-text)!important;min-height:100vh!important;display:flex!important;flex-direction:column!important}
+ 
+  /* ── TOP BAR ── */
+  .ova-topbar{background:var(--c-primary)!important;position:sticky!important;top:0!important;z-index:100!important;box-shadow:0 2px 8px rgba(232,80,26,.4)!important}
+ 
+  .nav-btn{
+    border:2px solid rgba(255,255,255,.35)!important;
+    border-radius:6px!important;
+    padding:7px 18px!important;
+    color:rgba(255,255,255,.9)!important;
+    font-size:.78rem!important;font-weight:700!important;
+    cursor:pointer!important;background:transparent!important;
+    transition:all .18s!important;letter-spacing:.04em!important;
+    text-transform:uppercase!important;
+  }
+  .nav-btn:hover{background:rgba(255,255,255,.18)!important;color:#fff!important;border-color:rgba(255,255,255,.6)!important}
+  .nav-btn.active{background:var(--c-dark)!important;color:#fff!important;border-color:var(--c-dark)!important}
+ 
+  /* ── LAYOUT ── */
+  .ova-body{display:flex!important;flex:1!important;overflow:hidden!important;height:calc(100vh - 64px)!important}
+ 
+  /* ── ASSISTANT PANEL ── */
+  .assistant-panel{
+    width:215px!important;min-width:215px!important;
+    background:var(--c-dark)!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;padding:24px 14px!important;gap:14px!important;
+    overflow-y:auto!important;
+    border-right:4px solid var(--c-primary)!important;
+  }
+ 
+  /* Pulse ring */
+  .avatar-wrap{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:90px!important;height:90px!important}
+  .pulse-ring{position:absolute!important;border-radius:50%!important;border:2.5px solid var(--c-primary)!important;width:100%!important;height:100%!important;opacity:0!important;transform:scale(1)!important}
+  .pulse-ring.r1{animation:none}
+  .pulse-ring.r2{animation:none;animation-delay:.4s}
+  .pulse-ring.r3{animation:none;animation-delay:.8s}
+  @keyframes pulsate{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+  .speaking .r1{animation:pulsate 1.4s ease-out infinite!important}
+  .speaking .r2{animation:pulsate 1.4s ease-out infinite!important;animation-delay:.4s!important}
+  .speaking .r3{animation:pulsate 1.4s ease-out infinite!important;animation-delay:.8s!important}
+  .avatar-img{width:76px!important;height:76px!important;border-radius:50%!important;object-fit:cover!important;border:3px solid var(--c-primary)!important;position:relative!important;z-index:2!important}
+ 
+  /* Equalizer */
+  .equalizer{display:flex!important;align-items:flex-end!important;gap:3px!important;height:26px!important}
+  .eq-bar{width:5px!important;background:var(--c-primary)!important;border-radius:3px!important;animation:none!important;transform-origin:bottom!important;height:5px!important}
+  @keyframes eq1{0%,100%{height:5px}50%{height:22px}}
+  @keyframes eq2{0%,100%{height:12px}40%{height:6px}70%{height:24px}}
+  @keyframes eq3{0%,100%{height:18px}30%{height:7px}60%{height:26px}}
+  @keyframes eq4{0%,100%{height:8px}45%{height:20px}}
+  @keyframes eq5{0%,100%{height:14px}55%{height:5px}75%{height:22px}}
+  .speaking-eq .eq-bar:nth-child(1){animation:eq1 .7s ease-in-out infinite!important}
+  .speaking-eq .eq-bar:nth-child(2){animation:eq2 .9s ease-in-out infinite!important}
+  .speaking-eq .eq-bar:nth-child(3){animation:eq3 .6s ease-in-out infinite!important}
+  .speaking-eq .eq-bar:nth-child(4){animation:eq4 .8s ease-in-out infinite!important}
+  .speaking-eq .eq-bar:nth-child(5){animation:eq5 .75s ease-in-out infinite!important}
+ 
+  /* TTS controls */
+  .tts-btn{width:100%!important;padding:8px 10px!important;border-radius:6px!important;font-size:.72rem!important;font-weight:700!important;cursor:pointer!important;border:none!important;transition:all .18s!important;letter-spacing:.04em!important;text-transform:uppercase!important}
+  .btn-resumen{background:var(--c-primary)!important;color:#fff!important}
+  .btn-lectura{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.25)!important}
+  .btn-detener{background:transparent!important;color:rgba(255,255,255,.7)!important;border:1.5px solid rgba(255,255,255,.2)!important}
+  .tts-btn:hover{filter:brightness(1.2)!important;transform:translateY(-1px)!important}
+  .voice-select{width:100%!important;background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:6px!important;padding:6px 8px!important;font-size:.71rem!important;cursor:pointer!important}
+  .voice-select option{background:var(--c-dark)!important;color:#fff!important}
+ 
+  /* ── MAIN ── */
+  .ova-main{flex:1!important;overflow-y:auto!important;padding:36px 40px!important;background:var(--c-bg)!important}
+ 
+  /* Section */
+  .section{display:none!important;animation:fadeIn .35s ease!important}
+  .section.active{display:block!important}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+ 
+  /* Reveal */
+  .reveal{opacity:0!important;transform:translateY(24px)!important;transition:opacity .55s ease,transform .55s ease!important}
+  .reveal.visible{opacity:1!important;transform:translateY(0)!important}
+ 
+  /* Section heading UDLA style: left orange bar */
+  .sec-heading{border-left:5px solid var(--c-primary)!important;padding-left:14px!important;margin-bottom:20px!important}
+  .sec-title{font-size:1.55rem!important;font-weight:700!important;color:var(--c-text)!important;margin-bottom:2px!important;line-height:1.25!important}
+  .sec-subtitle{color:var(--c-primary)!important;font-weight:700!important;font-size:.78rem!important;text-transform:uppercase!important;letter-spacing:.1em!important}
+ 
+  /* ── CARDS ── */
+  .info-card{
+    background:#fff!important;border-radius:var(--radius)!important;
+    padding:22px!important;box-shadow:var(--shadow)!important;
+    border:1px solid var(--c-border)!important;
+    border-top:3px solid var(--c-primary)!important;
+    transition:transform .22s,box-shadow .22s!important;cursor:default!important;
+  }
+  .info-card:hover{transform:translateY(-4px)!important;box-shadow:var(--shadow-hover)!important}
+ 
+  /* Concept reveal cards */
+  .reveal-card{position:relative!important;overflow:hidden!important;border-radius:var(--radius)!important;background:var(--c-dark)!important;cursor:pointer!important;min-height:130px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+  .reveal-card .front{color:#fff!important;font-weight:700!important;text-align:center!important;padding:16px!important;font-size:.88rem!important;z-index:2!important;position:relative!important;transition:opacity .3s!important}
+  .reveal-card .back{position:absolute!important;inset:0!important;background:var(--c-primary)!important;color:#fff!important;padding:14px!important;font-size:.77rem!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;opacity:0!important;transition:opacity .3s!important;line-height:1.5!important}
+  .reveal-card:hover .front{opacity:0!important}
+  .reveal-card:hover .back{opacity:1!important}
+ 
+  /* Metric cards – UDLA style: orange badge top */
+  .metric{background:#fff!important;color:var(--c-text)!important;border-radius:var(--radius)!important;padding:20px!important;text-align:center!important;box-shadow:var(--shadow)!important;border:1px solid var(--c-border)!important}
+  .metric .num{font-size:2.1rem!important;font-weight:700!important;color:var(--c-primary)!important;font-family:var(--font-mono)!important;display:block!important}
+  .metric .label{font-size:.73rem!important;color:var(--c-muted)!important;font-weight:600!important;text-transform:uppercase!important;letter-spacing:.06em!important;margin-top:4px!important;display:block!important}
+ 
+  /* Callout */
+  .callout{background:#fff!important;border:1px solid var(--c-border)!important;border-left:5px solid var(--c-primary)!important;border-radius:var(--radius)!important;padding:18px 22px!important;box-shadow:var(--shadow)!important}
+ 
+  /* Accordion */
+  .accordion-item{border-radius:var(--radius)!important;overflow:hidden!important;margin-bottom:8px!important;border:1px solid var(--c-border)!important;background:#fff!important;box-shadow:var(--shadow)!important}
+  .accordion-header{background:#fff!important;padding:14px 18px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;cursor:pointer!important;font-weight:700!important;font-size:.86rem!important;color:var(--c-text)!important;transition:background .15s!important}
+  .accordion-header:hover{background:#fef3ee!important}
+  .accordion-body{max-height:0!important;overflow:hidden!important;transition:max-height .4s ease!important;background:#fafafa!important;padding:0 18px!important;font-size:.83rem!important;color:var(--c-muted)!important;line-height:1.75!important;border-top:0 solid transparent!important}
+  .accordion-body.open{max-height:400px!important;padding:14px 18px!important;border-top:1px solid var(--c-border)!important}
+  .accordion-arrow{transition:transform .3s!important;font-size:1.1rem!important;color:var(--c-primary)!important}
+  .accordion-arrow.open{transform:rotate(180deg)!important}
+ 
+  /* Tabs */
+  .tab-btns{display:flex!important;gap:6px!important;margin-bottom:20px!important;flex-wrap:wrap!important;background:#fff!important;border-radius:8px!important;padding:6px!important;box-shadow:var(--shadow)!important;border:1px solid var(--c-border)!important}
+  .tab-btn{padding:7px 16px!important;border-radius:6px!important;border:none!important;background:transparent!important;color:var(--c-muted)!important;font-weight:700!important;font-size:.78rem!important;cursor:pointer!important;transition:all .18s!important;text-transform:uppercase!important;letter-spacing:.04em!important}
+  .tab-btn:hover{background:#fef3ee!important;color:var(--c-primary)!important}
+  .tab-btn.active{background:var(--c-primary)!important;color:#fff!important}
+  .tab-panel{display:none!important}
+  .tab-panel.active{display:block!important;animation:fadeIn .3s ease!important}
+ 
+  /* Map */
+  .map-center{background:var(--c-dark)!important;color:#fff!important;border-radius:16px!important;padding:20px!important;text-align:center!important;font-weight:700!important;font-size:.88rem!important;position:relative!important}
+  .map-branch{background:#fff!important;border-radius:var(--radius)!important;padding:14px!important;box-shadow:var(--shadow)!important;border:1px solid var(--c-border)!important;border-top:3px solid var(--c-primary)!important;font-size:.8rem!important;color:var(--c-text)!important;font-weight:600!important}
+ 
+  /* Quiz */
+  .quiz-option{display:block!important;width:100%!important;text-align:left!important;padding:12px 16px!important;margin:6px 0!important;border-radius:8px!important;border:1.5px solid var(--c-border)!important;background:#fff!important;cursor:pointer!important;font-size:.85rem!important;transition:all .18s!important;color:var(--c-text)!important;font-weight:500!important}
+  .quiz-option:hover{border-color:var(--c-primary)!important;background:#fef3ee!important}
+  .quiz-option.correct{background:#dcfce7!important;border-color:#16a34a!important;color:#15803d!important}
+  .quiz-option.wrong{background:#fee2e2!important;border-color:#ef4444!important;color:#dc2626!important}
+  .quiz-feedback{border-radius:8px!important;padding:12px 16px!important;font-size:.85rem!important;font-weight:600!important;margin-top:8px!important;display:none!important}
+  .quiz-feedback.show{display:block!important}
+ 
+  /* UDLA-style CTA button */
+  .udla-btn{
+    display:inline-block!important;background:var(--c-dark)!important;color:#fff!important;
+    border:none!important;border-radius:8px!important;padding:10px 24px!important;
+    font-size:.8rem!important;font-weight:700!important;letter-spacing:.06em!important;
+    text-transform:uppercase!important;cursor:pointer!important;transition:all .18s!important;
+  }
+  .udla-btn:hover{background:var(--c-primary)!important;transform:translateY(-2px)!important}
+  .udla-btn-orange{background:var(--c-primary)!important;}
+  .udla-btn-orange:hover{background:var(--c-dark)!important;}
+ 
+  /* Badge */
+  .badge{
+    display:inline-block!important;background:var(--c-primary)!important;color:#fff!important;
+    border-radius:6px!important;padding:4px 14px!important;font-size:.72rem!important;
+    font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+  }
+ 
+  /* Hero */
+  .hero{background:var(--c-primary)!important;border-radius:var(--radius)!important;padding:36px 32px!important;color:#fff!important;position:relative!important;overflow:hidden!important;margin-bottom:28px!important}
+  .hero::before{content:''!important;position:absolute!important;right:-40px!important;bottom:-40px!important;width:200px!important;height:200px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;pointer-events:none!important}
+  .hero::after{content:''!important;position:absolute!important;right:80px!important;bottom:-70px!important;width:140px!important;height:140px!important;border-radius:50%!important;background:rgba(255,255,255,.05)!important;pointer-events:none!important}
+ 
+  /* Mobile */
+  @media(max-width:768px){
+    .assistant-panel{display:none!important}
+    .ova-topbar .desktop-nav{display:none!important}
+    .hamburger{display:flex!important}
+    .mobile-menu{display:none!important;position:fixed!important;top:64px!important;left:0!important;right:0!important;background:var(--c-dark)!important;z-index:99!important;padding:12px!important;flex-direction:column!important;gap:6px!important;box-shadow:0 4px 20px rgba(0,0,0,.3)!important}
+    .mobile-menu.open{display:flex!important}
+    .ova-main{padding:20px 16px!important}
+  }
+  @media(min-width:769px){.hamburger{display:none!important}.mobile-menu{display:none!important}}
+ 
+  /* Progress bar */
+  .progress-bar{height:4px!important;background:var(--c-dark)!important;position:fixed!important;top:64px!important;left:0!important;z-index:200!important;transition:width .35s ease!important}
+ 
+  /* Scrollbar */
+  .ova-main::-webkit-scrollbar{width:5px!important}
+  .ova-main::-webkit-scrollbar-track{background:transparent!important}
+  .ova-main::-webkit-scrollbar-thumb{background:rgba(232,80,26,.3)!important;border-radius:3px!important}
+  .assistant-panel::-webkit-scrollbar{width:3px!important}
+  .assistant-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15)!important;border-radius:3px!important}
+ 
+  /* Section nav sidebar links */
+  .side-link{background:rgba(255,255,255,.07)!important;border:none!important;color:rgba(255,255,255,.7)!important;border-radius:6px!important;padding:6px 10px!important;font-size:.7rem!important;text-align:left!important;cursor:pointer!important;transition:all .15s!important;width:100%!important;font-weight:600!important}
+  .side-link:hover{background:var(--c-primary)!important;color:#fff!important}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f2f2f2;">
+<div id="ova-root">
+ 
+  <!-- TOP BAR -->
+  <header class="ova-topbar">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:64px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:var(--font-main);font-weight:700;color:#fff;font-size:1.05rem;letter-spacing:.02em;">UDLA</span>
+          <span style="color:rgba(255,255,255,.4);font-size:.9rem;">|</span>
+          <span style="font-family:var(--font-mono);font-weight:700;color:rgba(255,255,255,.9);font-size:.8rem;letter-spacing:.08em;">DIP5307</span>
+        </div>
+      </div>
+      <!-- Desktop nav -->
+      <nav class="desktop-nav" style="display:flex;gap:8px;">
+        <button class="nav-btn active" onclick="showSection('inicio',this)">Inicio</button>
+        <button class="nav-btn" onclick="showSection('teoria',this)">Teoría</button>
+        <button class="nav-btn" onclick="showSection('mapa',this)">Mapa</button>
+        <button class="nav-btn" onclick="showSection('evaluacion',this)">Evaluación</button>
+        <button class="nav-btn" onclick="showSection('reflexion',this)">Reflexión</button>
+      </nav>
+      <!-- Hamburger -->
+      <button class="hamburger" onclick="toggleMobile()" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;">
+        <span style="width:24px;height:2px;background:#fff;display:block;border-radius:2px;"></span>
+        <span style="width:24px;height:2px;background:#fff;display:block;border-radius:2px;"></span>
+        <span style="width:24px;height:2px;background:#fff;display:block;border-radius:2px;"></span>
+      </button>
+    </div>
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="nav-btn active" onclick="showSection('inicio',this);toggleMobile()">Inicio</button>
+      <button class="nav-btn" onclick="showSection('teoria',this);toggleMobile()">Teoría</button>
+      <button class="nav-btn" onclick="showSection('mapa',this);toggleMobile()">Mapa</button>
+      <button class="nav-btn" onclick="showSection('evaluacion',this);toggleMobile()">Evaluación</button>
+      <button class="nav-btn" onclick="showSection('reflexion',this);toggleMobile()">Reflexión</button>
+    </div>
+  </header>
+ 
+  <!-- Progress bar -->
+  <div class="progress-bar" id="progressBar" style="width:20%;"></div>
+ 
+  <!-- BODY -->
+  <div class="ova-body">
+ 
+    <!-- ASSISTANT PANEL -->
+    <aside class="assistant-panel">
+      <div style="color:var(--c-primary);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-align:center;">Guía IA</div>
+ 
+      <!-- Avatar with pulse -->
+      <div class="avatar-wrap" id="avatarWrap">
+        <div class="pulse-ring r1"></div>
+        <div class="pulse-ring r2"></div>
+        <div class="pulse-ring r3"></div>
+        <img class="avatar-img" src="https://media.licdn.com/dms/image/v2/D4D22AQGwBRbR_A8Wdw/feedshare-shrink_2048_1536/feedshare-shrink_2048_1536/0/1732295568505?e=2147483647&v=beta&t=LRUOzMHsTFt8HYQYDAN1ULdrug9DTtaBCC91CgHiFh4" alt="Asistente Virtual" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><circle cx=%2240%22 cy=%2240%22 r=%2240%22 fill=%22%23c2410c%22/><text x=%2240%22 y=%2246%22 text-anchor=%22middle%22 font-size=%2228%22 fill=%22%23fb923c%22>🤖</text></svg>'"/>
+      </div>
+ 
+      <!-- Equalizer -->
+      <div class="equalizer" id="equalizer">
+        <div class="eq-bar" style="height:5px;"></div>
+        <div class="eq-bar" style="height:5px;"></div>
+        <div class="eq-bar" style="height:5px;"></div>
+        <div class="eq-bar" style="height:5px;"></div>
+        <div class="eq-bar" style="height:5px;"></div>
+      </div>
+ 
+      <!-- Status text -->
+      <div id="ttsStatus" style="color:rgba(255,255,255,.6);font-size:.68rem;text-align:center;min-height:18px;">Listo</div>
+ 
+      <!-- Voice selector -->
+      <select class="voice-select" id="voiceSelect">
+        <option value="">Cargando voces…</option>
+      </select>
+ 
+      <!-- Buttons -->
+      <button class="tts-btn btn-resumen" onclick="ttsResumen()">▶ Resumen</button>
+      <button class="tts-btn btn-lectura" onclick="ttsLectura()">📖 Lectura</button>
+      <button class="tts-btn btn-detener" onclick="ttsDetener()">⏹ Detener</button>
+ 
+      <div style="width:100%;height:1px;background:rgba(255,255,255,.1);margin:4px 0;"></div>
+      <div style="color:rgba(255,255,255,.45);font-size:.65rem;text-align:center;line-height:1.5;">Usa el selector de voz para personalizar la narración</div>
+ 
+      <!-- Navigation hints -->
+      <div style="width:100%;margin-top:8px;">
+        <div style="color:rgba(255,255,255,.4);font-size:.66rem;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em;">Secciones</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <button onclick="showSection('inicio', document.querySelector('.nav-btn'))" class="side-link">🏠 Inicio</button>
+          <button onclick="showSectionByName('teoria')" class="side-link">📚 Teoría</button>
+          <button onclick="showSectionByName('mapa')" class="side-link">🗺 Mapa</button>
+          <button onclick="showSectionByName('evaluacion')" class="side-link">✅ Evaluación</button>
+          <button onclick="showSectionByName('reflexion')" class="side-link">💡 Reflexión</button>
+        </div>
+      </div>
+    </aside>
+ 
+    <!-- MAIN CONTENT -->
+    <main class="ova-main" id="mainContent">
+ 
+      <!-- ============ INICIO ============ -->
+      <section class="section active" id="sec-inicio">
+        <div class="hero reveal">
+          <span class="badge" style="margin-bottom:12px;display:inline-block;">Programa DIP5307 · UDLA</span>
+          <h1 style="font-size:1.7rem;font-weight:700;margin-bottom:8px;line-height:1.3;">Tecnologías y Uso de<br/><span style="color:var(--c-primary);">Plataformas Virtuales</span></h1>
+          <p style="color:rgba(255,255,255,.8);font-size:.88rem;max-width:520px;line-height:1.6;">Al servicio de los procesos de enseñanza y aprendizaje. Un recorrido por los fundamentos, metodologías y recursos del aprendizaje digital universitario.</p>
+          <div style="display:flex;gap:20px;margin-top:20px;flex-wrap:wrap;">
+            <div style="text-align:center;"><div style="font-family:var(--font-mono);font-size:1.4rem;font-weight:700;color:var(--c-primary);">36h</div><div style="font-size:.7rem;color:rgba(255,255,255,.6);">Totales</div></div>
+            <div style="text-align:center;"><div style="font-family:var(--font-mono);font-size:1.4rem;font-weight:700;color:var(--c-primary);">4</div><div style="font-size:.7rem;color:rgba(255,255,255,.6);">Unidades</div></div>
+            <div style="text-align:center;"><div style="font-family:var(--font-mono);font-size:1.4rem;font-weight:700;color:var(--c-primary);">3</div><div style="font-size:.7rem;color:rgba(255,255,255,.6);">RAA</div></div>
+            <div style="text-align:center;"><div style="font-family:var(--font-mono);font-size:1.4rem;font-weight:700;color:var(--c-primary);">E-Learn</div><div style="font-size:.7rem;color:rgba(255,255,255,.6);">Modalidad</div></div>
+          </div>
+        </div>
+ 
+        <div class="reveal" style="margin-bottom:24px;">
+          <div class="sec-heading">
+            <p class="sec-subtitle">Bienvenida al Objeto Virtual</p>
+            <h2 class="sec-title">¿De qué trata esta asignatura?</h2>
+          </div>
+          <p style="line-height:1.8;color:var(--c-text);font-size:.9rem;margin-bottom:16px;">
+            La asignatura <strong>DIP5307</strong> tiene como propósito formativo que quienes participan adquieran los conocimientos teóricos y prácticos necesarios para integrar tecnología en sus asignaturas. Su foco central es el uso de entornos virtuales de aprendizaje (EVA) y recursos digitales que potencien la enseñanza universitaria en modalidad a distancia y E-Learning.
+          </p>
+          <p style="line-height:1.8;color:var(--c-text);font-size:.9rem;margin-bottom:16px;">
+            El programa contempla el dominio de herramientas como cápsulas digitales, videos, presentaciones interactivas, guías didácticas y plataformas como Blackboard. Además, propone la integración del aprendizaje activo como metodología central, orientada a transformar la experiencia del estudiantado en entornos en línea.
+          </p>
+          <p style="line-height:1.8;color:var(--c-text);font-size:.9rem;">
+            En términos de competencias, el programa busca desarrollar tres dimensiones: <em>conceptual</em> (identificar los conceptos del aprendizaje digital), <em>procedimental</em> (crear recursos digitales: cápsulas, presentaciones, guías) y <em>actitudinal</em> (trabajo colaborativo y disposición al uso de TIC en entornos educativos). El método predominante es el facilitador de comprensión, donde el o la docente guía la construcción de significado mediante el cuestionamiento y la reflexión sobre problemas complejos y situaciones reales del aula virtual.
+          </p>
+        </div>
+ 
+        <!-- Metric cards -->
+        <div class="reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:28px;">
+          <div class="metric"><span class="num">18h</span><span class="label">Cátedra sincrónica</span></div>
+          <div class="metric"><span class="num">18h</span><span class="label">Trabajo personal</span></div>
+          <div class="metric"><span class="num">70%</span><span class="label">Peso Cátedras</span></div>
+          <div class="metric"><span class="num">30%</span><span class="label">Peso Examen</span></div>
+        </div>
+ 
+        <!-- Callout -->
+        <div class="callout reveal" style="margin-bottom:28px;">
+          <div style="font-weight:700;color:var(--c-text);margin-bottom:6px;font-size:.9rem;">💡 Propósito central</div>
+          <p style="font-size:.85rem;color:var(--c-text);line-height:1.7;">Esta asignatura prepara a docentes universitarios para diseñar, gestionar y evaluar experiencias de aprendizaje apoyadas en tecnología, con énfasis en la participación activa del estudiantado en entornos virtuales de modalidad a distancia.</p>
+        </div>
+ 
+        <!-- Resultados de Aprendizaje -->
+        <div class="reveal">
+          <h3 style="font-size:1.1rem;font-weight:700;color:var(--c-primary);margin-bottom:14px;">Resultados de Aprendizaje (RAA)</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+            <div class="info-card">
+              <div style="font-family:var(--font-mono);color:var(--c-primary);font-weight:700;font-size:.8rem;margin-bottom:6px;">RAA1</div>
+              <p style="font-size:.83rem;line-height:1.6;color:var(--c-text);">Identificar los conceptos de aprendizaje digital y la educación online bajo las nuevas tendencias educativas.</p>
+            </div>
+            <div class="info-card">
+              <div style="font-family:var(--font-mono);color:var(--c-primary);font-weight:700;font-size:.8rem;margin-bottom:6px;">RAA2</div>
+              <p style="font-size:.83rem;line-height:1.6;color:var(--c-text);">Analizar metodologías y recursos con apoyo tecnológico que generen experiencias de aprendizaje activo en los estudiantes.</p>
+            </div>
+            <div class="info-card">
+              <div style="font-family:var(--font-mono);color:var(--c-primary);font-weight:700;font-size:.8rem;margin-bottom:6px;">RAA3</div>
+              <p style="font-size:.83rem;line-height:1.6;color:var(--c-text);">Diseñar experiencias de aprendizaje sincrónico y asincrónico con mediación de recursos digitales para potenciar la acción docente.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+ 
+      <!-- ============ TEORÍA ============ -->
+      <section class="section" id="sec-teoria">
+        <div class="sec-heading reveal">
+          <p class="sec-subtitle">Contenidos por Unidad</p>
+          <h2 class="sec-title">Marco Teórico del Programa</h2>
+        </div>
+ 
+        <!-- Tabs -->
+        <div class="tab-btns reveal">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-u1')">Unidad 1</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-u2')">Unidad 2</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-u3')">Unidad 3</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-u4')">Unidad 4</button>
+        </div>
+ 
+        <!-- Tab U1 -->
+        <div class="tab-panel active" id="tab-u1">
+          <div class="reveal">
+            <h3 style="font-size:1.1rem;font-weight:700;color:var(--c-primary);margin-bottom:10px;">Unidad 1 · Aprendizaje Digital y Participación Activa</h3>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              El aprendizaje digital constituye la base conceptual de esta asignatura. Comprende el conjunto de procesos formativos mediados por tecnología que transforman la forma en que docentes y estudiantes interactúan en entornos educativos contemporáneos. En el contexto universitario actual, la integración curricular de tecnología ya no es una opción, sino una competencia profesional exigida.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              Los entornos virtuales de aprendizaje (EVA) son el escenario donde este proceso ocurre. Se trata de plataformas digitales —como Blackboard, Moodle o Canvas— que permiten organizar, distribuir y evaluar contenidos, facilitando además la comunicación sincrónica y asincrónica entre participantes. Su correcta gestión exige que el profesorado conozca no solo sus funciones técnicas, sino también sus implicancias pedagógicas.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);">
+              La participación activa del estudiantado emerge como uno de los principios pedagógicos más relevantes de la educación online. A diferencia de modelos pasivos de transmisión de conocimiento, el aprendizaje digital efectivo involucra al estudiante en la construcción de su propio aprendizaje mediante la exploración, la discusión y la creación de productos digitales significativos. Las cápsulas digitales son uno de estos productos: recursos breves, focalizados y visualmente atractivos, diseñados para estimular la comprensión y la motivación.
+            </p>
+          </div>
+          <!-- Concept reveal cards -->
+          <div class="reveal" style="margin-top:20px;">
+            <h4 style="font-size:.9rem;font-weight:700;color:var(--c-primary);margin-bottom:12px;">Conceptos Clave · Pasa el cursor para revelar</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+              <div class="reveal-card"><div class="front">Integración Curricular TIC</div><div class="back">Proceso de incorporar tecnologías de forma intencional y planificada dentro del diseño curricular de una asignatura.</div></div>
+              <div class="reveal-card"><div class="front">Entorno Virtual (EVA)</div><div class="back">Plataforma digital que organiza recursos, actividades y comunicación para el aprendizaje en línea.</div></div>
+              <div class="reveal-card"><div class="front">Aprendizaje Digital</div><div class="back">Conjunto de procesos formativos mediados por tecnología que transforman la relación docente-estudiante.</div></div>
+              <div class="reveal-card"><div class="front">Educación Online</div><div class="back">Modalidad educativa en la que las interacciones y actividades se realizan principalmente a través de internet.</div></div>
+            </div>
+          </div>
+          <!-- Accordion U1 -->
+          <div class="reveal" style="margin-top:22px;">
+            <h4 style="font-size:.9rem;font-weight:700;color:var(--c-primary);margin-bottom:12px;">Actividades de la Unidad</h4>
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 1 – Conceptos clave del aprendizaje digital</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Análisis del aprendizaje digital y la participación activa de los estudiantes. Se exploran las relaciones entre tecnología, pedagogía y motivación en entornos virtuales. Foro de socialización de la presentación realizada.</div>
+            </div>
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 2 – Participación activa y cápsulas digitales</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Herramientas tecnológicas para la creación de cápsulas digitales. Ejercicio 1: elaboración de un mapa mental con los conceptos clave del aprendizaje digital. Discusión grupal sobre estrategias de motivación.</div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Tab U2 -->
+        <div class="tab-panel" id="tab-u2">
+          <div class="reveal">
+            <h3 style="font-size:1.1rem;font-weight:700;color:var(--c-primary);margin-bottom:10px;">Unidad 2 · Enseñanza en Línea e Híbrida</h3>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              Un Ambiente Virtual de Aprendizaje (AVA) es un espacio digital estructurado para facilitar la enseñanza y el aprendizaje fuera del aula presencial. A diferencia de una simple página web, un AVA integra herramientas de gestión de contenidos, comunicación, evaluación y seguimiento del progreso del estudiantado. Las plataformas más utilizadas incluyen Blackboard, Moodle y Canvas, cada una con características propias que permiten distintos niveles de interactividad.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              La enseñanza híbrida o blended learning combina la presencialidad con actividades en línea, ofreciendo mayor flexibilidad al estudiantado y al profesorado. Este modelo permite aprovechar lo mejor de ambas modalidades: la profundidad del encuentro cara a cara y la conveniencia del acceso asincrónico a recursos digitales. Sin embargo, su implementación requiere una planificación cuidadosa para garantizar coherencia pedagógica.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);">
+              Los recursos digitales existentes para la docencia son variados: videos educativos, infografías, presentaciones interactivas, podcast y simulaciones. Además, herramientas como Genially, Canva y Piktochart permiten al profesorado crear sus propios recursos de forma accesible y sin necesitar conocimientos avanzados de programación. La selección del recurso adecuado debe responder siempre a los objetivos de aprendizaje y al contexto del estudiantado.
+            </p>
+          </div>
+          <div class="reveal" style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <div class="reveal-card"><div class="front">AVA / EVA</div><div class="back">Espacio digital estructurado que integra gestión de contenidos, comunicación y evaluación en un solo entorno.</div></div>
+            <div class="reveal-card"><div class="front">Blended Learning</div><div class="back">Modelo híbrido que combina sesiones presenciales con actividades de aprendizaje en línea de forma planificada.</div></div>
+            <div class="reveal-card"><div class="front">Blackboard</div><div class="back">Plataforma LMS usada en la asignatura para alojar actividades, foros, evaluaciones y recursos asincrónicos.</div></div>
+            <div class="reveal-card"><div class="front">Cápsula Digital</div><div class="back">Recurso educativo breve y focalizado, diseñado para estimular la comprensión y motivación en entornos virtuales.</div></div>
+          </div>
+          <div class="reveal" style="margin-top:22px;">
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 3 – ¿Qué es un AVA?</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Características, formas de trabajo, posibilidades de aprendizaje y principales plataformas de gestión del aprendizaje. Cátedra 1: Elaboración de una cápsula digital.</div>
+            </div>
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 4 – Recursos digitales y herramientas TIC</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Recursos digitales existentes y opciones para la creación de otros recursos simples con TIC. Discusión sobre el uso de recursos digitales en la práctica docente.</div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Tab U3 -->
+        <div class="tab-panel" id="tab-u3">
+          <div class="reveal">
+            <h3 style="font-size:1.1rem;font-weight:700;color:var(--c-primary);margin-bottom:10px;">Unidad 3 · Actividades de Enseñanza en Ambientes Virtuales</h3>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              La metodología del aprendizaje activo constituye el corazón pedagógico de esta unidad. Se trata de un enfoque en el que el estudiantado es protagonista de su propio proceso de aprendizaje, participando en actividades que demandan reflexión, creación, colaboración y aplicación de conocimientos. Esta metodología contrasta con el modelo expositivo tradicional, donde el profesorado es la única fuente de conocimiento.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              En ambientes virtuales, el aprendizaje activo se expresa a través de foros de discusión, proyectos colaborativos, creación de recursos digitales, estudios de caso y actividades gamificadas. Las tecnologías disponibles —desde simuladores hasta plataformas de videojuegos educativos— ofrecen al profesorado un amplio repertorio para diseñar experiencias significativas que motiven al estudiantado en línea.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);">
+              Las metodologías y tecnologías en ambientes virtuales híbridos presentan un desafío adicional: integrar de manera coherente actividades presenciales y en línea. Para ello, el diseño instruccional cumple un papel crucial: definir secuencias de aprendizaje claras, tiempos de respuesta razonables para el estudiantado y criterios de evaluación explícitos. La segunda cátedra de la asignatura consolida este aprendizaje a través de la elaboración colaborativa de un listado analizado de prácticas pedagógicas con uso de tecnología.
+            </p>
+          </div>
+          <div class="reveal" style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <div class="reveal-card"><div class="front">Aprendizaje Activo</div><div class="back">Metodología donde el estudiante es protagonista, participando en reflexión, creación y aplicación de conocimientos.</div></div>
+            <div class="reveal-card"><div class="front">Gamificación</div><div class="back">Aplicación de elementos de juego en entornos educativos para aumentar la motivación y el compromiso del estudiante.</div></div>
+            <div class="reveal-card"><div class="front">Diseño Instruccional</div><div class="back">Proceso de planificación sistemática de experiencias de aprendizaje considerando objetivos, secuencias y evaluación.</div></div>
+            <div class="reveal-card"><div class="front">Foro Virtual</div><div class="back">Espacio asincrónico en el EVA donde el estudiantado debate, comparte y construye conocimiento de forma colaborativa.</div></div>
+          </div>
+          <div class="reveal" style="margin-top:22px;">
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 5 – Metodología del aprendizaje activo</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">¿Qué es el aprendizaje activo, cuáles son sus expresiones y por qué es tan importante en contextos virtuales? Compartir opiniones y experiencias sobre su implementación.</div>
+            </div>
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 6 – Metodologías en ambientes virtuales e híbridos</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Metodologías y tecnologías en ambientes virtuales de aprendizaje, híbridos y con apoyo de tecnología en presencialidad. Cátedra 2: Elaboración colaborativa de un listado analizado de prácticas tecnológicas.</div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Tab U4 -->
+        <div class="tab-panel" id="tab-u4">
+          <div class="reveal">
+            <h3 style="font-size:1.1rem;font-weight:700;color:var(--c-primary);margin-bottom:10px;">Unidad 4 · Uso de AVA y Recursos Digitales</h3>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              El diseño instruccional en ambientes virtuales de aprendizaje es la disciplina que permite traducir objetivos educativos en experiencias digitales coherentes, motivadoras y evaluables. Implica definir con precisión qué aprenderá el estudiantado, cómo lo aprenderá y cómo se medirá su logro. Un diseño instruccional deficiente genera desorientación y abandono; uno bien ejecutado potencia la autonomía y el compromiso del estudiante.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+              Las ventajas del uso de tecnología en el aprendizaje colaborativo son múltiples: permite superar barreras geográficas y temporales, registrar el proceso de colaboración para retroalimentación, facilitar la co-creación de documentos y productos digitales, y promover comunidades de práctica entre el estudiantado. Herramientas como Google Workspace, Padlet, Jamboard o Notion son ejemplos de tecnologías que potencian el trabajo en equipo en línea.
+            </p>
+            <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);">
+              La evaluación en ambientes virtuales de aprendizaje requiere adaptar los instrumentos tradicionales al contexto digital. Las rúbricas digitales, los e-portfolios, los tests con retroalimentación automática, los foros evaluados y los proyectos colaborativos son estrategias efectivas para medir logros de aprendizaje en línea. El examen final de la asignatura integra estas perspectivas: solicita la elaboración de una clasificación de recursos digitales mediante metodologías activas y el diseño de una clase que integre los aprendizajes del curso.
+            </p>
+          </div>
+          <div class="reveal" style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <div class="reveal-card"><div class="front">Evaluación Virtual</div><div class="back">Estrategias adaptadas al entorno digital: rúbricas, e-portfolios, tests automáticos y proyectos colaborativos.</div></div>
+            <div class="reveal-card"><div class="front">Colaboración Digital</div><div class="back">Trabajo en equipo mediado por tecnología que supera barreras temporales y geográficas.</div></div>
+            <div class="reveal-card"><div class="front">Rúbrica</div><div class="back">Instrumento de evaluación que define criterios y niveles de desempeño de manera explícita y transparente.</div></div>
+            <div class="reveal-card"><div class="front">E-Portfolio</div><div class="back">Colección digital de trabajos y reflexiones que evidencia el proceso y logros de aprendizaje del estudiante.</div></div>
+          </div>
+          <div class="reveal" style="margin-top:22px;">
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 7 – Diseño instruccional y colaboración</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Diseño instruccional en ambientes virtuales de aprendizaje. Ventajas del uso de la tecnología en el aprendizaje colaborativo. Reflexión sobre el rol docente como diseñador de experiencias digitales.</div>
+            </div>
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)"><span>Clase 8 – Evaluación en AVA y Examen Final</span><span class="accordion-arrow">▼</span></div>
+              <div class="accordion-body">Tipos de evaluación en ambientes virtuales de aprendizaje. Foro sobre ventajas de las plataformas virtuales. Examen: clasificación de recursos digitales + propuesta de clase integradora.</div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Metodologías callout -->
+        <div class="callout reveal" style="margin-top:28px;">
+          <div style="font-weight:700;color:var(--c-primary);margin-bottom:8px;">📋 Estrategias Metodológicas del Programa</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px;">
+            <div style="background:#fff;border-radius:10px;padding:14px;">
+              <div style="font-weight:700;color:var(--c-primary);font-size:.82rem;margin-bottom:4px;">Método Tradicional</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.6;">El docente informa mediante clases expositivas, demostraciones y libros de texto sobre saberes conceptuales, procedimentales y actitudinales.</p>
+            </div>
+            <div style="background:#fff;border-radius:10px;padding:14px;">
+              <div style="font-weight:700;color:var(--c-primary);font-size:.82rem;margin-bottom:4px;">Facilitador de Comprensión ★</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.6;">Método predominante. Guía al estudiante en la construcción de significado a través del cuestionamiento, pruebas y reflexión sobre casos complejos.</p>
+            </div>
+            <div style="background:#fff;border-radius:10px;padding:14px;">
+              <div style="font-weight:700;color:var(--c-primary);font-size:.82rem;margin-bottom:4px;">Revisión del Desempeño</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.6;">Genera condiciones para el desempeño autónomo, mediante modelamiento y retroalimentación continua del proceso del estudiante.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+ 
+      <!-- ============ MAPA ============ -->
+      <section class="section" id="sec-mapa">
+        <div class="sec-heading reveal">
+          <p class="sec-subtitle">Visualización Conceptual</p>
+          <h2 class="sec-title">Mapa Conceptual del Programa DIP5307</h2>
+        </div>
+        <p class="reveal" style="font-size:.86rem;color:var(--c-text);margin-bottom:24px;line-height:1.6;">El siguiente mapa muestra la estructura central del programa, sus unidades, metodologías y estrategias evaluativas de forma visual e interactiva.</p>
+ 
+        <!-- Main map -->
+        <div class="reveal" style="background:#fff;border-radius:18px;padding:28px;box-shadow:0 4px 24px rgba(194,65,12,.1);margin-bottom:24px;overflow-x:auto;">
+          <!-- Row 1: Branches left, center, branches right -->
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;min-width:600px;">
+            <!-- Left branches -->
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+              <div class="map-branch" style="width:85%;text-align:right;">Aprendizaje Digital<br/><span style="font-size:.68rem;color:#6b7280;">Unidad 1</span></div>
+              <div class="map-branch" style="width:85%;text-align:right;">Enseñanza en Línea e Híbrida<br/><span style="font-size:.68rem;color:#6b7280;">Unidad 2</span></div>
+            </div>
+            <!-- Center node -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="background:var(--c-primary);color:#fff;border-radius:14px;padding:18px 16px;text-align:center;font-weight:700;font-size:.85rem;min-width:130px;">
+                <div style="color:var(--c-primary);font-size:.65rem;font-weight:700;letter-spacing:.1em;margin-bottom:4px;">DIP5307</div>
+                Plataformas Virtuales<br/><span style="font-size:.68rem;opacity:.7;">al servicio del</span><br/><span style="font-weight:700;color:var(--c-primary);">Aprendizaje</span>
+              </div>
+            </div>
+            <!-- Right branches -->
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;">
+              <div class="map-branch" style="width:85%;">Actividades en AVA<br/><span style="font-size:.68rem;color:#6b7280;">Unidad 3</span></div>
+              <div class="map-branch" style="width:85%;">Diseño Instruccional<br/><span style="font-size:.68rem;color:#6b7280;">Unidad 4</span></div>
+            </div>
+          </div>
+ 
+          <!-- Divider -->
+          <div style="height:1.5px;background:linear-gradient(to right,transparent,var(--c-accent),transparent);margin:24px 0;"></div>
+ 
+          <!-- Bottom level -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
+            <div style="background:rgba(232,80,26,.06);border:1.5px solid rgba(232,80,26,.25);border-radius:10px;padding:12px;text-align:center;font-size:.75rem;font-weight:600;color:var(--c-primary);">
+              <div style="font-size:1.1rem;margin-bottom:4px;">🎓</div>RAA1<br/>Conceptual
+            </div>
+            <div style="background:rgba(232,80,26,.06);border:1.5px solid rgba(232,80,26,.25);border-radius:10px;padding:12px;text-align:center;font-size:.75rem;font-weight:600;color:var(--c-primary);">
+              <div style="font-size:1.1rem;margin-bottom:4px;">🛠</div>RAA2<br/>Procedimental
+            </div>
+            <div style="background:rgba(232,80,26,.06);border:1.5px solid rgba(232,80,26,.25);border-radius:10px;padding:12px;text-align:center;font-size:.75rem;font-weight:600;color:var(--c-primary);">
+              <div style="font-size:1.1rem;margin-bottom:4px;">💡</div>RAA3<br/>Diseño Didáctico
+            </div>
+            <div style="background:rgba(232,80,26,.08);border:1.5px solid rgba(232,80,26,.22);border-radius:10px;padding:12px;text-align:center;font-size:.75rem;font-weight:600;color:#9a3412;">
+              <div style="font-size:1.1rem;margin-bottom:4px;">📝</div>Cátedra 1<br/>50%
+            </div>
+            <div style="background:rgba(232,80,26,.08);border:1.5px solid rgba(232,80,26,.22);border-radius:10px;padding:12px;text-align:center;font-size:.75rem;font-weight:600;color:#9a3412;">
+              <div style="font-size:1.1rem;margin-bottom:4px;">🤝</div>Cátedra 2<br/>50%
+            </div>
+            <div style="background:rgba(232,80,26,.08);border:1.5px solid rgba(232,80,26,.22);border-radius:10px;padding:12px;text-align:center;font-size:.75rem;font-weight:600;color:#9a3412;">
+              <div style="font-size:1.1rem;margin-bottom:4px;">🏆</div>Examen Final<br/>30%
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Relationships timeline -->
+        <div class="reveal" style="background:#fff;border-radius:18px;padding:24px;box-shadow:0 2px 16px rgba(194,65,12,.08);">
+          <h3 style="font-size:1rem;font-weight:700;color:var(--c-primary);margin-bottom:16px;">Flujo de la Asignatura (8 Clases)</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;">
+              <div style="background:var(--c-primary);color:#fff;border-radius:8px;padding:6px;text-align:center;font-family:var(--font-mono);font-size:.75rem;font-weight:700;">C1-C2</div>
+              <div style="background:rgba(251,146,60,.07);border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--c-text);">Aprendizaje digital · Participación activa · Elaboración de mapa mental</div>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;">
+              <div style="background:var(--c-primary);color:#fff;border-radius:8px;padding:6px;text-align:center;font-family:var(--font-mono);font-size:.75rem;font-weight:700;">C3-C4</div>
+              <div style="background:rgba(251,146,60,.07);border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--c-text);">AVA · Plataformas · Recursos digitales → <strong>Cátedra 1: Cápsula digital</strong></div>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;">
+              <div style="background:var(--c-primary);color:#fff;border-radius:8px;padding:6px;text-align:center;font-family:var(--font-mono);font-size:.75rem;font-weight:700;">C5-C6</div>
+              <div style="background:rgba(251,146,60,.07);border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--c-text);">Aprendizaje activo · Metodologías híbridas → <strong>Cátedra 2: Listado prácticas colaborativo</strong></div>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;">
+              <div style="background:var(--c-primary);color:#fff;border-radius:8px;padding:6px;text-align:center;font-family:var(--font-mono);font-size:.75rem;font-weight:700;">C7-C8</div>
+              <div style="background:rgba(232,80,26,.06);border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--c-text);">Diseño instruccional · Evaluación en AVA → <strong>Examen: Clasificación + Propuesta de clase</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+ 
+      <!-- ============ EVALUACIÓN ============ -->
+      <section class="section" id="sec-evaluacion">
+        <div class="sec-heading reveal">
+          <p class="sec-subtitle">Autoevaluación Formativa</p>
+          <h2 class="sec-title">Test de Comprensión</h2>
+        </div>
+        <p class="reveal" style="font-size:.86rem;color:var(--c-text);margin-bottom:24px;">Responde las siguientes preguntas para verificar tu comprensión del programa. Recibirás retroalimentación inmediata.</p>
+ 
+        <!-- Q1 -->
+        <div class="info-card reveal" style="margin-bottom:20px;" id="q1block">
+          <div style="font-family:var(--font-mono);color:var(--c-primary);font-size:.75rem;font-weight:700;margin-bottom:8px;">PREGUNTA 1 / 3</div>
+          <p style="font-weight:700;color:var(--c-primary);font-size:.92rem;margin-bottom:14px;">¿Cuál es el método de enseñanza predominante en la asignatura DIP5307?</p>
+          <button class="quiz-option" onclick="checkAnswer(this,'q1',false)">A) Método tradicional expositivo</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q1',true)">B) Método facilitador de comprensión</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q1',false)">C) Método de revisión del desempeño</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q1',false)">D) Aprendizaje basado en proyectos</button>
+          <div class="quiz-feedback" id="fb-q1"></div>
+        </div>
+ 
+        <!-- Q2 -->
+        <div class="info-card reveal" style="margin-bottom:20px;" id="q2block">
+          <div style="font-family:var(--font-mono);color:var(--c-primary);font-size:.75rem;font-weight:700;margin-bottom:8px;">PREGUNTA 2 / 3</div>
+          <p style="font-weight:700;color:var(--c-primary);font-size:.92rem;margin-bottom:14px;">¿Qué ponderación tiene el componente de Examen en la evaluación final?</p>
+          <button class="quiz-option" onclick="checkAnswer(this,'q2',false)">A) 50%</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q2',false)">B) 70%</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q2',true)">C) 30%</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q2',false)">D) 40%</button>
+          <div class="quiz-feedback" id="fb-q2"></div>
+        </div>
+ 
+        <!-- Q3 -->
+        <div class="info-card reveal" style="margin-bottom:20px;" id="q3block">
+          <div style="font-family:var(--font-mono);color:var(--c-primary);font-size:.75rem;font-weight:700;margin-bottom:8px;">PREGUNTA 3 / 3</div>
+          <p style="font-weight:700;color:var(--c-primary);font-size:.92rem;margin-bottom:14px;">¿Cuál es el propósito de la Cátedra 1 en la asignatura?</p>
+          <button class="quiz-option" onclick="checkAnswer(this,'q3',false)">A) Elaborar una propuesta de clase presencial</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q3',false)">B) Crear un listado analizado de prácticas con tecnología</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q3',true)">C) Elaborar una cápsula digital en la disciplina elegida</button>
+          <button class="quiz-option" onclick="checkAnswer(this,'q3',false)">D) Diseñar una rúbrica de evaluación digital</button>
+          <div class="quiz-feedback" id="fb-q3"></div>
+        </div>
+ 
+        <!-- Score -->
+        <div class="callout reveal" id="scoreArea" style="display:none;">
+          <div style="font-size:1.2rem;font-weight:700;color:var(--c-primary);" id="scoreText">Resultado</div>
+          <p id="scoreMsg" style="font-size:.86rem;color:var(--c-text);margin-top:6px;line-height:1.6;"></p>
+          <button onclick="resetQuiz()" style="margin-top:12px;background:var(--c-dark);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.8rem;font-weight:700;cursor:pointer;">Intentar de nuevo</button>
+        </div>
+ 
+        <!-- Evaluation strategy -->
+        <div class="reveal" style="margin-top:28px;">
+          <h3 style="font-size:1rem;font-weight:700;color:var(--c-primary);margin-bottom:14px;">Estrategia Evaluativa del Programa</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+            <div class="info-card">
+              <div style="font-weight:700;color:var(--c-primary);font-size:.85rem;margin-bottom:6px;">📌 Cátedra 1 (35%)</div>
+              <p style="font-size:.8rem;line-height:1.6;color:var(--c-text);">Elaboración de una cápsula digital en la disciplina elegida. Evaluada con rúbrica. RAA1, Unidad 1.</p>
+            </div>
+            <div class="info-card">
+              <div style="font-weight:700;color:var(--c-primary);font-size:.85rem;margin-bottom:6px;">🤝 Cátedra 2 (35%)</div>
+              <p style="font-size:.8rem;line-height:1.6;color:var(--c-text);">Listado analizado de prácticas con tecnología. Colaborativo. Evaluada con rúbrica. RAA2, Unidad 2.</p>
+            </div>
+            <div class="info-card">
+              <div style="font-weight:700;color:var(--c-primary);font-size:.85rem;margin-bottom:6px;">🏆 Examen Final (30%)</div>
+              <p style="font-size:.8rem;line-height:1.6;color:var(--c-text);">Clasificación de recursos digitales + Propuesta de clase. Evaluado con rúbrica. RAA1+2+3, Unidades 1-5.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+ 
+      <!-- ============ REFLEXIÓN ============ -->
+      <section class="section" id="sec-reflexion">
+        <div class="sec-heading reveal">
+          <p class="sec-subtitle">Cierre del Objeto Virtual</p>
+          <h2 class="sec-title">Reflexión Final</h2>
+        </div>
+ 
+        <div class="reveal" style="margin-bottom:24px;">
+          <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+            La integración de tecnología en la docencia universitaria no es un fin en sí misma, sino un medio para alcanzar aprendizajes más profundos, significativos y accesibles. La asignatura DIP5307 ofrece un recorrido formativo que va desde la comprensión conceptual del aprendizaje digital hasta el diseño e implementación de experiencias educativas concretas en plataformas virtuales. Esta progresión formativa —de lo conceptual a lo procedimental y actitudinal— refleja un principio pedagógico central: el conocimiento debe transformarse en acción reflexionada.
+          </p>
+          <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);margin-bottom:14px;">
+            La reflexión ética sobre el uso de tecnología en educación es igualmente relevante. La digitalización del aula no elimina las desigualdades; puede reproducirlas si no se atiende la brecha digital, el acceso diferencial a dispositivos y conectividad, y las distintas capacidades digitales del estudiantado. Un profesorado competente en tecnología educativa tiene también la responsabilidad de diseñar experiencias inclusivas, flexibles y centradas en el estudiante, no solo eficientes en términos técnicos.
+          </p>
+          <p style="font-size:.88rem;line-height:1.8;color:var(--c-text);">
+            En términos prácticos, el desafío no es aprender a usar herramientas —ese es el punto de partida—, sino desarrollar criterio pedagógico para seleccionar cuándo, cómo y para qué usarlas. La evaluación formativa, el diseño instruccional centrado en el estudiantado y la reflexión metacognitiva sobre la propia práctica docente son las competencias que este programa busca consolidar como base para una docencia universitaria innovadora, humana y tecnológicamente consciente.
+          </p>
+        </div>
+ 
+        <!-- Ethical principles grid -->
+        <div class="reveal" style="margin-bottom:24px;">
+          <h3 style="font-size:1rem;font-weight:700;color:var(--c-primary);margin-bottom:14px;">Principios para una Docencia Digital Responsable</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+            <div class="reveal-card" style="min-height:110px;">
+              <div class="front">♿ Inclusión Digital</div>
+              <div class="back">Diseñar actividades accesibles para estudiantes con distintas capacidades tecnológicas y contextos de conectividad.</div>
+            </div>
+            <div class="reveal-card" style="min-height:110px;">
+              <div class="front">🎯 Criterio Pedagógico</div>
+              <div class="back">Seleccionar herramientas tecnológicas en función de los objetivos de aprendizaje, no de la novedad tecnológica.</div>
+            </div>
+            <div class="reveal-card" style="min-height:110px;">
+              <div class="front">🔄 Reflexión Docente</div>
+              <div class="back">Revisar y mejorar continuamente las prácticas digitales mediante la metacognición y la retroalimentación del estudiantado.</div>
+            </div>
+            <div class="reveal-card" style="min-height:110px;">
+              <div class="front">🤝 Aprendizaje Colaborativo</div>
+              <div class="back">Promover comunidades de práctica docente que compartan experiencias, recursos y estrategias en entornos virtuales.</div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Bibliografía -->
+        <div class="reveal">
+          <h3 style="font-size:1rem;font-weight:700;color:var(--c-primary);margin-bottom:14px;">📚 Bibliografía del Programa</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="info-card" style="border-left-color:var(--c-orange,#f97316);">
+              <div style="font-weight:700;font-size:.82rem;color:var(--c-primary);">Silva Quiroz, Juan (2011)</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.5;margin-top:4px;"><em>Diseño y moderación de entornos virtuales de aprendizaje (EVA)</em>. Barcelona: UOC.</p>
+            </div>
+            <div class="info-card" style="border-left-color:var(--c-orange,#f97316);">
+              <div style="font-weight:700;font-size:.82rem;color:var(--c-primary);">Salinas, J. & Pérez, A. (2008)</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.5;margin-top:4px;"><em>Metodologías centradas en el alumno para el aprendizaje en red</em>. Madrid: Síntesis.</p>
+            </div>
+            <div class="info-card" style="border-left-color:var(--c-orange,#f97316);">
+              <div style="font-weight:700;font-size:.82rem;color:var(--c-primary);">Sunkel, G. (2006)</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.5;margin-top:4px;"><em>Las tecnologías de la información y la comunicación (TIC) en la educación en América Latina</em>. Santiago: CEPAL.</p>
+            </div>
+            <div class="info-card" style="border-left-color:var(--c-orange,#f97316);">
+              <div style="font-weight:700;font-size:.82rem;color:var(--c-primary);">Cabero Almenara, J. (2007)</div>
+              <p style="font-size:.78rem;color:var(--c-text);line-height:1.5;margin-top:4px;"><em>Nuevas tecnologías aplicadas a la educación</em>. Barcelona: Mc Graw Hill.</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="callout reveal" style="margin-top:24px;">
+          <div style="font-weight:700;color:var(--c-text);margin-bottom:6px;">🌐 Recursos Informáticos del Programa</div>
+          <p style="font-size:.85rem;color:var(--c-text);line-height:1.7;">Aula virtual <strong>Blackboard</strong> · Plataforma <strong>Zoom</strong> para sesiones sincrónicas · Aplicaciones web para elaboración de recursos educativos (Genially, Canva, Piktochart, video). Última validación de recursos: 25/08/2025.</p>
+        </div>
+      </section>
+ 
+    </main>
+  </div><!-- end ova-body -->
+</div><!-- end ova-root -->
+ 
+<script>
+// ============================
+// SECTION NAVIGATION
+// ============================
+const sections = ['inicio','teoria','mapa','evaluacion','reflexion'];
+const progressMap = {inicio:20,teoria:40,mapa:60,evaluacion:80,reflexion:100};
+ 
+function showSection(name, btn){
+  sections.forEach(s=>{
+    const el=document.getElementById('sec-'+s);
+    if(el) el.classList.remove('active');
+  });
+  const target=document.getElementById('sec-'+name);
+  if(target){target.classList.add('active');setTimeout(()=>triggerReveal(target),50);}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('progressBar').style.width=progressMap[name]+'%';
+  currentSection=name;
+  // Stop TTS when switching
+  ttsDetener();
+  document.getElementById('mainContent').scrollTop=0;
+}
+ 
+function showSectionByName(name){
+  const allBtns=document.querySelectorAll('.desktop-nav .nav-btn, .mobile-menu .nav-btn');
+  let matched=null;
+  allBtns.forEach(b=>{if(b.textContent.trim().toLowerCase()===name.toLowerCase()||b.getAttribute('onclick')&&b.getAttribute('onclick').includes(name)){matched=b;}});
+  showSection(name,matched);
+}
+ 
+let currentSection='inicio';
+ 
+// ============================
+// MOBILE MENU
+// ============================
+function toggleMobile(){
+  const m=document.getElementById('mobileMenu');
+  m.classList.toggle('open');
+}
+ 
+// ============================
+// REVEAL ON SCROLL
+// ============================
+function triggerReveal(container){
+  const reveals=(container||document).querySelectorAll('.reveal');
+  reveals.forEach((el,i)=>{
+    setTimeout(()=>{
+      el.classList.add('visible');
+    },i*80);
+  });
+}
+ 
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+ 
+// ============================
+// TABS
+// ============================
+function switchTab(btn, panelId){
+  const tabBtns=btn.closest('.tab-btns').querySelectorAll('.tab-btn');
+  tabBtns.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const panels=document.querySelectorAll('.tab-panel');
+  panels.forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById(panelId);
+  if(target){target.classList.add('active');setTimeout(()=>triggerReveal(target),50);}
+}
+ 
+// ============================
+// ACCORDION
+// ============================
+function toggleAccordion(header){
+  const body=header.nextElementSibling;
+  const arrow=header.querySelector('.accordion-arrow');
+  const isOpen=body.classList.contains('open');
+  // Close all in same parent
+  const parent=header.closest('.accordion-item').parentElement;
+  parent.querySelectorAll('.accordion-body').forEach(b=>b.classList.remove('open'));
+  parent.querySelectorAll('.accordion-arrow').forEach(a=>a.classList.remove('open'));
+  if(!isOpen){body.classList.add('open');arrow.classList.add('open');}
+}
+ 
+// ============================
+// QUIZ
+// ============================
+let answers={q1:null,q2:null,q3:null};
+const feedbacks={
+  q1:{correct:'✅ ¡Correcto! El método facilitador de comprensión es el predominante. Ayuda a construir significado mediante cuestionamiento y reflexión.',wrong:'❌ Incorrecto. El método predominante es el facilitador de comprensión, no el tradicional ni el de revisión del desempeño.'},
+  q2:{correct:'✅ ¡Correcto! El examen tiene un peso del 30% en la evaluación final de la asignatura.',wrong:'❌ Incorrecto. El examen corresponde al 30% de la nota final. Las cátedras representan el 70%.'},
+  q3:{correct:'✅ ¡Correcto! La Cátedra 1 consiste en la elaboración de una cápsula digital en la disciplina que escoja cada participante.',wrong:'❌ Incorrecto. La Cátedra 1 es la elaboración de una cápsula digital. El listado de prácticas corresponde a la Cátedra 2.'}
+};
+ 
+function checkAnswer(btn,qid,isCorrect){
+  const block=document.getElementById(qid+'block');
+  if(block.querySelector('.correct')||block.querySelector('.wrong')) return; // already answered
+  block.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  btn.classList.add(isCorrect?'correct':'wrong');
+  const fb=document.getElementById('fb-'+qid);
+  fb.textContent=isCorrect?feedbacks[qid].correct:feedbacks[qid].wrong;
+  fb.style.background=isCorrect?'#dcfce7':'#fee2e2';
+  fb.style.color=isCorrect?'#15803d':'#dc2626';
+  fb.classList.add('show');
+  answers[qid]=isCorrect;
+  // Show score if all answered
+  if(answers.q1!==null&&answers.q2!==null&&answers.q3!==null){
+    const score=[answers.q1,answers.q2,answers.q3].filter(Boolean).length;
+    const scoreArea=document.getElementById('scoreArea');
+    scoreArea.style.display='block';
+    document.getElementById('scoreText').textContent='Tu resultado: '+score+' / 3';
+    const msgs=['Revisa el contenido nuevamente para reforzar los conceptos del programa.','Buen intento. Te recomendamos revisar las secciones de teoría y estrategia evaluativa.','¡Excelente! Dominas los contenidos fundamentales del programa DIP5307.'];
+    document.getElementById('scoreMsg').textContent=msgs[score-1]||msgs[0];
+  }
+}
+ 
+function resetQuiz(){
+  answers={q1:null,q2:null,q3:null};
+  ['q1','q2','q3'].forEach(q=>{
+    const block=document.getElementById(q+'block');
+    block.querySelectorAll('.quiz-option').forEach(b=>{b.classList.remove('correct','wrong');b.disabled=false;});
+    const fb=document.getElementById('fb-'+q);
+    fb.classList.remove('show');
+  });
+  document.getElementById('scoreArea').style.display='none';
+}
+ 
+// ============================
+// TTS ENGINE
+// ============================
+let voices=[];
+let selectedVoice=null;
+let isSpeaking=false;
+ 
+const summaries={
+  inicio:'Bienvenida al Objeto Virtual del programa DIP5307. Esta asignatura busca que docentes universitarios integren tecnología en sus clases, utilizando plataformas virtuales, recursos digitales y metodologías de aprendizaje activo en modalidad en línea y a distancia.',
+  teoria:'El programa se estructura en cuatro unidades: aprendizaje digital y participación activa, enseñanza en línea e híbrida, actividades en ambientes virtuales, y diseño instruccional con evaluación en AVA. El método predominante es el facilitador de comprensión.',
+  mapa:'El mapa conceptual muestra que el programa DIP5307 integra cuatro unidades articuladas en torno al aprendizaje digital, con tres resultados de aprendizaje y una estrategia evaluativa compuesta por dos cátedras con valor del setenta por ciento y un examen del treinta por ciento.',
+  evaluacion:'La estrategia evaluativa incluye tres componentes: la Cátedra 1, elaboración de una cápsula digital; la Cátedra 2, un listado colaborativo de prácticas tecnológicas; y un examen final que integra todos los aprendizajes mediante metodologías activas.',
+  reflexion:'La reflexión final invita a considerar que la tecnología en educación debe usarse con criterio pedagógico e inclusión digital. El reto no es aprender herramientas, sino desarrollar juicio para usarlas al servicio del aprendizaje de cada estudiante.'
+};
+ 
+const fullTexts={
+  inicio:'La asignatura DIP5307 tiene como propósito formativo que quienes participan adquieran los conocimientos teóricos y prácticos necesarios para integrar tecnología en sus asignaturas. Su foco central es el uso de entornos virtuales de aprendizaje y recursos digitales que potencien la enseñanza universitaria. La distribución de horas contempla 18 horas de cátedra y 18 horas de trabajo personal, sumando 36 horas en total. El programa busca desarrollar tres dimensiones: conceptual, para identificar los conceptos del aprendizaje digital; procedimental, para crear recursos como cápsulas y presentaciones; y actitudinal, para el trabajo colaborativo y la disposición al uso de TIC. Tres resultados de aprendizaje guían el proceso. El primero busca identificar los conceptos de aprendizaje digital bajo las nuevas tendencias educativas. El segundo busca analizar metodologías con apoyo tecnológico para generar aprendizaje activo. El tercero busca diseñar experiencias sincrónicas y asincrónicas mediadas por recursos digitales.',
+  teoria:'El programa se organiza en cuatro unidades. La primera unidad aborda el aprendizaje digital y la participación activa, explorando la integración curricular de tecnología y los entornos virtuales. La segunda unidad estudia la enseñanza en línea e híbrida, con énfasis en los ambientes virtuales de aprendizaje y sus características. La tercera unidad se centra en las actividades de enseñanza en ambientes virtuales, destacando el aprendizaje activo y sus expresiones metodológicas. La cuarta unidad aborda el diseño instruccional y los tipos de evaluación en ambientes virtuales. El método predominante es el facilitador de comprensión, donde el docente ayuda a construir significado mediante el cuestionamiento, el establecimiento de pruebas y la reflexión sobre procesos y situaciones complejas.',
+  mapa:'El programa DIP5307 articula sus contenidos en torno a cuatro grandes unidades temáticas que responden a tres resultados de aprendizaje. La primera unidad desarrolla el RAA1 conceptual. La segunda y tercera unidad trabajan el RAA2 procedimental. La cuarta unidad integra el RAA3 de diseño didáctico. La estrategia evaluativa incluye la Cátedra 1 con un cincuenta por ciento del componente de cátedras, la Cátedra 2 con otro cincuenta por ciento, y el examen final con un treinta por ciento de la nota total. Las cátedras en conjunto pesan el setenta por ciento de la calificación final.',
+  evaluacion:'La estrategia evaluativa del programa contempla tres hitos. La Cátedra 1 evalúa el RAA1 mediante la elaboración de una cápsula digital en la disciplina elegida por cada participante, ponderando el cincuenta por ciento del componente de cátedras. La Cátedra 2 evalúa el RAA2 mediante la elaboración colaborativa de un listado analizado de prácticas pedagógicas con uso de tecnología. El examen final evalúa los tres resultados de aprendizaje y consiste en la clasificación de recursos digitales usando metodologías activas y la propuesta de una clase integradora, presentada al resto del curso en la clase final.',
+  reflexion:'La integración de tecnología en la docencia universitaria no es un fin en sí misma, sino un medio para alcanzar aprendizajes más profundos y accesibles. La reflexión ética sobre el uso de tecnología en educación es fundamental. La digitalización puede reproducir desigualdades si no se atiende la brecha digital y el acceso diferencial a dispositivos. El verdadero reto es desarrollar criterio pedagógico para seleccionar cuándo, cómo y para qué usar las herramientas tecnológicas. La evaluación formativa, el diseño instruccional centrado en el estudiante y la reflexión metacognitiva son las competencias que este programa busca consolidar como base para una docencia universitaria innovadora, humana y tecnológicamente consciente.'
+};
+ 
+function loadVoices(){
+  const allVoices=window.speechSynthesis.getVoices();
+  const spanish=allVoices.filter(v=>v.lang.startsWith('es'));
+  // Sort: Google first
+  spanish.sort((a,b)=>{
+    const ag=a.name.toLowerCase().includes('google')?0:1;
+    const bg=b.name.toLowerCase().includes('google')?0:1;
+    return ag-bg;
+  });
+  voices=spanish.slice(0,2);
+  const sel=document.getElementById('voiceSelect');
+  sel.innerHTML='';
+  if(voices.length===0){sel.innerHTML='<option>Sin voces ES</option>';return;}
+  voices.forEach((v,i)=>{
+    const opt=document.createElement('option');
+    opt.value=i;
+    opt.textContent=v.name.length>28?v.name.substring(0,28)+'…':v.name;
+    sel.appendChild(opt);
+  });
+  selectedVoice=voices[0];
+}
+ 
+window.speechSynthesis.onvoiceschanged=loadVoices;
+setTimeout(loadVoices,500);
+ 
+function getSelectedVoice(){
+  const sel=document.getElementById('voiceSelect');
+  const idx=parseInt(sel.value)||0;
+  return voices[idx]||voices[0]||null;
+}
+ 
+function getRate(voice){
+  if(!voice) return 1.0;
+  if(voice.name.toLowerCase().includes('google') && voice.lang==='es-US') return 1.2;
+  return 1.0;
+}
+ 
+function setSpeaking(active){
+  isSpeaking=active;
+  const wrap=document.getElementById('avatarWrap');
+  const eq=document.getElementById('equalizer');
+  const status=document.getElementById('ttsStatus');
+  if(active){wrap.classList.add('speaking');eq.classList.add('speaking-eq');status.textContent='Narrando…';}
+  else{wrap.classList.remove('speaking');eq.classList.remove('speaking-eq');status.textContent='Listo';}
+}
+ 
+function speak(text){
+  window.speechSynthesis.cancel();
+  if(!text){setSpeaking(false);return;}
+  const utt=new SpeechSynthesisUtterance(text);
+  const v=getSelectedVoice();
+  if(v) utt.voice=v;
+  utt.lang='es';
+  utt.rate=getRate(v);
+  utt.onstart=()=>setSpeaking(true);
+  utt.onend=()=>setSpeaking(false);
+  utt.onerror=()=>setSpeaking(false);
+  window.speechSynthesis.speak(utt);
+}
+ 
+function ttsResumen(){speak(summaries[currentSection]||'No hay resumen disponible.');}
+function ttsLectura(){speak(fullTexts[currentSection]||'No hay texto disponible.');}
+function ttsDetener(){window.speechSynthesis.cancel();setSpeaking(false);}
+ 
+// ============================
+// INIT
+// ============================
+document.addEventListener('DOMContentLoaded',()=>{
+  triggerReveal(document.getElementById('sec-inicio'));
+  setTimeout(loadVoices,800);
+});
+</script>
+</body>
+</html>
